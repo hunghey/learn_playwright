@@ -1,10 +1,10 @@
 import dotenv from 'dotenv';
-import { test, expect } from './base.test';
+import { test, expect } from './base.fixture';
 
 dotenv.config();
 
-const VALID_USER = process.env.TEST_USER || 'standard_user';
-const VALID_PASSWORD = process.env.TEST_PASSWORD || 'secret_sauce';
+const VALID_USER = process.env.TEST_USER;
+const VALID_PASSWORD = process.env.TEST_PASSWORD;
 
 test.describe('Sauce Demo Login Page Tests', () => {
   test.beforeEach(async ({ loginPage }) => {
