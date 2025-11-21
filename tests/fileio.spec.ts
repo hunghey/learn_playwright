@@ -100,4 +100,24 @@ test.describe('File.io Upload Tests (FIO)', () => {
     const isFileInputPresent = await fileioPage.isPresent(fileioPage.fileInput);
     expect(isFileInputPresent).toBe(true);
   });
+
+  // =====================================================
+  // TEST SUITE: Single File Upload
+  // =====================================================
+
+  test('FIO04: Upload single text file', async ({ fileioPage }) => {
+    // Navigate to file.io
+    await fileioPage.goto();
+
+    // Upload file
+    await fileioPage.uploadFile(textFilePath);
+
+    // Wait for upload to complete
+    await fileioPage.waitUntilLoaderGone(1500);
+
+    // Verify upload was successful
+    const isSuccessful = await fileioPage.isUploadSuccessful();
+    expect(isSuccessful).toBe(true);
+  });
+
 });

@@ -12,8 +12,9 @@ export class FileioPage extends BasePage {
   readonly folderInput = 'xpath=//input[@id="upload-folder"]'; // Folder upload input (not used)
   readonly uploadArea = 'xpath=//div[contains(@class,"drop-zone") or contains(@class,"upload")]';
   readonly uploadButton = 'xpath=//button[contains(text(),"Upload") or @type="submit"]';
-  readonly fileLink = 'xpath=//input[@placeholder="Share this link..." or @readonly]';
-  readonly copyButton = 'xpath=//button[contains(text(),"Copy") or @aria-label="Copy"]';
+  readonly fileLink = 'xpath=//span[text()="Share"]';
+  readonly loadericon = 'xpath=//div[contains(@class,"lw_loading_spinner")]';
+  readonly copyButton = 'xpath=//button[contains(text(),"Copy")]';
   readonly downloadLink = 'xpath=//a[contains(@href,"/download") or contains(@href,"/file")]';
   readonly expirationTime =
     'xpath=//div[contains(text(),"expires") or contains(@class,"expiration")]';
@@ -121,8 +122,18 @@ export class FileioPage extends BasePage {
   /**
    * Wait for file link to appear
    */
-  async waitForFileLink(timeout: number = 10000): Promise<void> {
+  async waitForFileLink(timeout: number = 1000): Promise<void> {
     await this.waitForElement(this.fileLink, timeout);
+  }
+
+  /**
+   * Wait until the loader icon disappears
+   */
+  async waitUntilLoaderGone(timeout: number = 30000): Promise<void> {
+    await this.page.locator(this.loadericon).waitFor({
+      state: 'hidden',
+      timeout,
+    });
   }
 }
 
