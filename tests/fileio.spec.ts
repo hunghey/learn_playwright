@@ -1,6 +1,7 @@
 import { test, expect } from './base.fixture';
 import path from 'path';
 import fs from 'fs';
+import { longTime, shortTime } from '../src/pages/base.page';
 
 // Get test files from environment or use default path
 const TEST_FILES_DIR = process.env.TEST_FILES_DIR || path.join(process.cwd(), 'test-files');
@@ -113,11 +114,61 @@ test.describe('File.io Upload Tests (FIO)', () => {
     await fileioPage.uploadFile(textFilePath);
 
     // Wait for upload to complete
-    await fileioPage.waitUntilLoaderGone(1500);
+    await fileioPage.waitUntilLoaderGone(shortTime);
 
     // Verify upload was successful
     const isSuccessful = await fileioPage.isUploadSuccessful();
     expect(isSuccessful).toBe(true);
   });
 
+    // =====================================================
+    // TEST SUITE: Large File Upload
+    // =====================================================
+
+  test('FIO05: Upload large file (50KB)', async ({ fileioPage }) => {
+    // Navigate to file.io
+    await fileioPage.goto();
+
+    // Verify file exists and get file size
+    const fileStats = fs.statSync(largeFilePath);
+    expect(fileStats.size).toBeGreaterThan(0);
+
+    // Upload large file
+    await fileioPage.uploadFile(largeFilePath);
+
+    // Wait for upload to complete
+    await fileioPage.waitUntilLoaderGone(longTime);
+
+    // Verify upload was successful
+    const isSuccessful = await fileioPage.isUploadSuccessful();
+    expect(isSuccessful).toBe(true);
+
+    // check size file
+    const sizeFile = await fileioPage.checkFilesize();
+    expect(sizeFile).toBeGreaterThan(50);
+  });
+
+  // =====================================================
+  // TEST SUITE: Download file
+  // =====================================================
+
+  test('FIO6: Upload PDF and download via button', async ({ fileioPage }) => {
+    // Navigate to file.io
+    await fileioPage.goto();
+
+    // Upload PDF file
+    await fileioPage.uploadFile(textFilePath);
+
+    // Wait for upload to complete
+    await fileioPage.waitUntilLoaderGone(longTime);
+
+    // Verify upload was successful
+    const isSuccessful = await fileioPage.isUploadSuccessful();
+    expect(isSuccessful).toBe(true);
+
+    const download = await fileioPage.triggerDownload();
+
+    // Wait for upload to complete
+    await fileioPage.waitUntilLoaderDownload(longTime);
+  });
 });

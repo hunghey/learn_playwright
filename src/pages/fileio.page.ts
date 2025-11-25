@@ -1,5 +1,8 @@
-import { Page } from '@playwright/test';
-import BasePage from './base.page';
+import { Page, Download } from '@playwright/test';
+import BasePage, { longTime } from './base.page';
+import fs from 'fs';
+import path from 'path';
+
 
 /**
  * FileioPage - Page Object for file.io upload and share functionality
@@ -15,11 +18,13 @@ export class FileioPage extends BasePage {
   readonly fileLink = 'xpath=//span[text()="Share"]';
   readonly loadericon = 'xpath=//div[contains(@class,"lw_loading_spinner")]';
   readonly copyButton = 'xpath=//button[contains(text(),"Copy")]';
-  readonly downloadLink = 'xpath=//a[contains(@href,"/download") or contains(@href,"/file")]';
+  readonly downloadBtn = 'xpath=//span[contains(text(),"Download All")]';
+  readonly downloadLinkLoader = 'xpath=//span[contains(text(),"Download All")]/ancestor::span/following-sibling::span';
   readonly expirationTime =
     'xpath=//div[contains(text(),"expires") or contains(@class,"expiration")]';
   readonly successMessage = 'xpath=//div[contains(@class,"success") or contains(text(),"Success")]';
   readonly errorMessage = 'xpath=//div[contains(@class,"error") or contains(text(),"Error")]';
+  readonly fileSize = 'xpath=//div[contains(text(),"KB") or contains(text(),"MB")]';
 
   constructor(page: Page) {
     super(page);
@@ -61,25 +66,10 @@ export class FileioPage extends BasePage {
   }
 
   /**
-   * Get the file download link from the link input
-   */
-  async getDownloadLink(): Promise<string> {
-    const link = await this.getAttribute(this.fileLink, 'value');
-    return link || '';
-  }
-
-  /**
-   * Copy the download link to clipboard (click copy button)
-   */
-  async copyDownloadLink(): Promise<void> {
-    await this.click(this.copyButton);
-  }
-
-  /**
    * Check if upload was successful
    */
-  async isUploadSuccessful(): Promise<boolean> {
-    return this.isVisible(this.fileLink);
+  async isUploadSuccessful(timeout: number = longTime): Promise<boolean> {
+    return this.isVisible(this.fileLink, timeout);
   }
 
   /**
@@ -134,6 +124,41 @@ export class FileioPage extends BasePage {
       state: 'hidden',
       timeout,
     });
+  }
+
+  async waitUntilLoaderDownload(timeout: number = 30000): Promise<void> {
+    await this.page.locator(this.downloadLinkLoader).waitFor({
+      state: 'hidden',
+      timeout,
+    });
+  }
+
+  /**
+   * confare file size
+   */
+  async checkFilesize(): Promise<number | undefined> {
+    const fileSize = await this.page.locator(this.fileSize).innerText();
+    const match = fileSize.match(/^(.+?)\s*(KB|MB|GB)$/i);
+    return parseFloat(match?.[1] ?? "0");
+  }
+
+  async triggerDownload(): Promise<Download> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.click(this.downloadBtn),
+    ]);
+    const downloadDir = path.join(process.cwd(), 'test-results/downloads');
+    // const finalPath = path.join(downloadDir, expectedFileName);
+    if (!fs.existsSync(downloadDir)) {
+      fs.mkdirSync(downloadDir, { recursive: true });
+    }
+
+    const fileName = await download.suggestedFilename();
+    const finalPath = `${downloadDir}/${fileName}`;
+
+    // Lưu file xuống local (fix lỗi)
+    await download.saveAs(finalPath);
+    return download;
   }
 }
 

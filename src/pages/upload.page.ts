@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import BasePage from './base.page';
+import BasePage, { shortTime } from './base.page';
 
 /**
  * UploadPage - Page Object for file upload functionality
@@ -114,7 +114,7 @@ export class UploadPage extends BasePage {
   /**
    * Wait for upload to complete
    */
-  async waitForUploadComplete(timeout: number = 5000): Promise<void> {
+  async waitForUploadComplete(timeout: number = shortTime): Promise<void> {
     await this.waitForElement(this.uploadStatus, timeout);
   }
 

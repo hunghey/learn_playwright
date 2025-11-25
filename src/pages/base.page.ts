@@ -1,5 +1,9 @@
 import { Page, Locator } from '@playwright/test';
 
+// Common timeout values for waits
+export const shortTime = 1000; // 1s
+export const longTime = 35000; // 30s
+
 /**
  * BasePage - Base class for all Page Objects
  * Contains common functions for element interaction and waiting
@@ -51,16 +55,16 @@ export class BasePage {
   /**
    * Wait for element to be visible
    */
-  async waitForElement(selector: string, timeout: number = 5000): Promise<void> {
+  async waitForElement(selector: string, timeout: number = shortTime): Promise<void> {
     await this.page.locator(selector).waitFor({ state: 'visible', timeout });
   }
 
   /**
    * Check if element is visible
    */
-  async isVisible(selector: string): Promise<boolean> {
+  async isVisible(selector: string, timeout: number = shortTime): Promise<boolean> {
     try {
-      await this.page.locator(selector).waitFor({ state: 'visible', timeout: 3000 });
+      await this.page.locator(selector).waitFor({ state: 'visible', timeout });
       return true;
     } catch {
       return false;
@@ -182,7 +186,7 @@ export class BasePage {
   /**
    * Wait for an element to be visible and clickable
    */
-  protected async waitForClickable(locator: Locator, timeout = 5000) {
+  protected async waitForClickable(locator: Locator, timeout = shortTime) {
     await locator.waitFor({ state: 'visible', timeout });
     await this.page.waitForTimeout(500); // Small stability delay
   }
@@ -216,7 +220,7 @@ export class BasePage {
   /**
    * Check if locator is visible
    */
-  protected async isLocatorVisible(locator: Locator, timeout = 5000): Promise<boolean> {
+  protected async isLocatorVisible(locator: Locator, timeout = shortTime): Promise<boolean> {
     try {
       await locator.waitFor({ state: 'visible', timeout });
       return true;
